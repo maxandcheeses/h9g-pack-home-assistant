@@ -7,8 +7,12 @@ LIB=${HOMELAB_LIB:-$(cd "$(dirname "$0")/../../.." && pwd)/lib}
 source "$LIB/common.sh"
 
 LINES='' SHARE='' MOUNT='' TIMEOUT=''
+# The TARGET_* h9g passes are the host's own ssh: the SSH add-on (its alias,
+# port and user). Recovery needs the HAOS host shell instead, so it drops them
+# and connects to HA_HOST's address on HA_OS_SSH_PORT; only its own
+# --host/--port/--user/--ssh-alias flags choose otherwise.
 # shellcheck disable=SC2034  # read by choose_ssh_target (lib/common.sh)
-TARGET_HOST=${TARGET_HOST:-} TARGET_PORT=${TARGET_PORT:-} TARGET_USER=${TARGET_USER:-} TARGET_ALIAS=${TARGET_ALIAS:-}
+TARGET_HOST='' TARGET_PORT='' TARGET_USER='' TARGET_ALIAS=''
 
 # ha_flags "NAME..." ARG... -> the target flags, -h/--help, and of lines share
 # mount timeout yes only the NAMEs this action takes; anything else is a
