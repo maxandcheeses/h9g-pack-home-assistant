@@ -9,6 +9,7 @@
     "TARGET_USER",
     "TARGET_ALIAS",
     "TARGET_KEY",
+    "TARGET_PLATFORM",
     "HA_HOST",
     "HA_SSH_PORT",
     "HA_SSH_USER",
