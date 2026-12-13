@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "home-assistant",
+  "description": "Home Assistant OS: recovery when it won't boot (unblock, logs)",
+  "playbooks_dir": "playbooks",
+  "env": [
+    "TARGET_HOST",
+    "TARGET_PORT",
+    "TARGET_USER",
+    "TARGET_ALIAS",
+    "TARGET_KEY",
+    "HA_HOST",
+    "HA_SSH_PORT",
+    "HA_SSH_USER",
+    "HA_HTTP_PORT",
+    "HA_OS_SSH_PORT",
+    "HA_OS_SSH_USER",
+    "HA_UNBLOCK_TIMEOUT"
+  ]
+}
