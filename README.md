@@ -3,7 +3,7 @@
 An h9g playbook pack: Home Assistant OS: recovery when it won't boot (unblock, logs).
 
 Its playbooks are on the `home-assistant` page, so they are commands on Home Assistant hosts
-(`h9g <host> <command>`) and rows in the live view's playbooks (`p`).
+(`h9g <host> <command>`) and rows in the live view's action menu (`a`).
 
 - `recovery`
 
