@@ -1,56 +1,20 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # STUCK, MOUNTS, REMOTE_NOW... are read by the actions
-# What the recovery actions share: lib/, the flags, the connection to the
-# HAOS host shell, and the diagnosis (diagnose and unblock both run it).
-LIB=${HOMELAB_LIB:-$(cd "$(dirname "$0")/../../.." && pwd)/lib}
-# shellcheck source=../../../lib/common.sh
+# What the recovery actions share: lib/, the connection to the HAOS host
+# shell, and the diagnosis (diagnose and unblock both run it). playbook.json
+# says what each action takes; h9g checks the inputs before this runs.
+LIB=${HOMELAB_LIB:-$(cd "$(dirname "$0")/../.." && pwd)/lib}
+# shellcheck source=/dev/null
 source "$LIB/common.sh"
+# shellcheck source=/dev/null
+source "$LIB/h9g.sh"
+require_cmd ssh curl
 
-LINES='' SHARE='' MOUNT='' TIMEOUT=''
 # The TARGET_* h9g passes are the host's own ssh: the SSH add-on (its alias,
-# port and user). Recovery needs the HAOS host shell instead, so it drops them
-# and connects to HA_HOST's address on HA_OS_SSH_PORT; only its own
-# --host/--port/--user/--ssh-alias flags choose otherwise.
-# shellcheck disable=SC2034  # read by choose_ssh_target (lib/common.sh)
-TARGET_HOST='' TARGET_PORT='' TARGET_USER='' TARGET_ALIAS=''
-
-# ha_flags "NAME..." ARG... -> the target flags, -h/--help, and of lines share
-# mount timeout yes only the NAMEs this action takes; anything else is a
-# usage error (exit 2). Values are checked before anything connects.
-ha_flags() {
-  local ok=" $1 " name
-  shift
-  # shellcheck disable=SC2034  # TARGET_* are read by choose_ssh_target
-  while [ $# -gt 0 ]; do
-    case "$1" in
-      --lines|--share|--mount|--timeout|--yes|-y)
-        name=${1#--}; [ "$name" = -y ] && name=yes
-        case "$ok" in *" $name "*) ;; *) usage_error "unknown argument: $1 (try --help)" ;; esac ;;
-    esac
-    case "$1" in
-      --host) need_value "$@"; shift; TARGET_HOST=$1 ;;
-      --port) need_value "$@"; shift; TARGET_PORT=$1 ;;
-      --user) need_value "$@"; shift; TARGET_USER=$1 ;;
-      --ssh-alias) need_value "$@"; shift; TARGET_ALIAS=$1 ;;
-      --lines) need_value "$@"; shift; LINES=$1 ;;
-      --share) need_value "$@"; shift; SHARE=$1 ;;
-      --mount) need_value "$@"; shift; MOUNT=$1 ;;
-      --timeout) need_value "$@"; shift; TIMEOUT=$1 ;;
-      --yes|-y) export HOMELAB_ASSUME_YES=1 ;;
-      -h|--help) show_help "$0"; exit 0 ;;
-      *) usage_error "unknown argument: $1 (try --help)" ;;
-    esac
-    shift
-  done
-  case "$LINES" in ''|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]) ;; *) usage_error "--lines must be a number up to 9999: $LINES" ;; esac
-  case "$TIMEOUT" in *[!0-9]*) usage_error "--timeout must be a number of seconds: $TIMEOUT" ;; esac
-  # Share and mount names reach remote commands: plain names only.
-  local v
-  for v in "$SHARE" "$MOUNT"; do
-    case "$v" in -*|*[!A-Za-z0-9_.-]*) usage_error "not a share or mount name: $v" ;; esac
-  done
-  require_cmd ssh curl
-}
+# port and user). Recovery needs the HAOS host shell instead: HA_HOST's
+# address on HA_OS_SSH_PORT (22222) as HA_OS_SSH_USER (root).
+[ -n "${HA_HOST:-}" ] || h9g_refuse "HA_HOST isn't set: edit the Home Assistant host (e on its row)"
+TARGET_ALIAS='' TARGET_HOST=$HA_HOST TARGET_PORT=${HA_OS_SSH_PORT:-22222} TARGET_USER=${HA_OS_SSH_USER:-root}
 
 HTTP_PORT=${HA_HTTP_PORT:-8123}
 core_up() { http_ok "http://${SSH_HOSTNAME}:${HTTP_PORT}/manifest.json"; }
@@ -59,7 +23,7 @@ core_up() { http_ok "http://${SSH_HOSTNAME}:${HTTP_PORT}/manifest.json"; }
 
 connect() {
   step "Home Assistant host"
-  choose_ssh_target "Home Assistant OS host shell" "${HA_HOST:-}" "${HA_OS_SSH_PORT:-22222}" "${HA_OS_SSH_USER:-root}"
+  choose_ssh_target "Home Assistant OS host shell" "" "" ""
   info "using ${SSH_DEST}${SSH_PORT:+ port $SSH_PORT}"
   if ! ssh_run true 2>/dev/null; then
     die "can't SSH to ${SSH_DEST}${SSH_PORT:+:$SSH_PORT} (VM down, wrong port, or key not authorized)"
@@ -140,6 +104,13 @@ EOF
   fi
 }
 
+
+# application_phase_started SINCE: Supervisor has started the add-ons (or is
+# up) since SINCE (the host's epoch seconds, from run_diagnosis).
+application_phase_started() {
+  case "$1" in *[!0-9]*|'') return 1 ;; esac
+  ssh_run "docker logs --since $1 hassio_supervisor 2>&1 | grep -qE \"Phase 'application' starting|Supervisor is up and running\""
+}
 
 show_addons() {
   step "Add-ons set to start at boot"

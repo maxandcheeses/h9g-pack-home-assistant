@@ -1,0 +1,34 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "recovery",
+  "description": "Diagnose and fix a Home Assistant OS host: stuck boot, logs, add-ons, mounts, restarts",
+  "for": ["haos"],
+  "kind": "actions",
+  "tags": ["ha", "haos", "supervisor", "cifs", "nfs", "mount", "recovery", "boot"],
+  "settings": ["HA_HOST", "HA_OS_SSH_PORT", "HA_OS_SSH_USER", "HA_HTTP_PORT"],
+  "mounts": ["ssh"],
+  "default": "diagnose",
+  "actions": {
+    "diagnose": {"run": "diagnose.sh", "label": "Diagnose", "order": 10,
+                 "description": "Is Supervisor stuck reading a network share? (the HAOS host shell, port 22222)"},
+    "unblock": {"run": "unblock.sh", "changes": true, "label": "Unblock boot", "order": 20,
+                "description": "Force-unmount the share Supervisor is stuck on, then wait for Core and add-ons",
+                "settings": ["HA_UNBLOCK_TIMEOUT"],
+                "inputs": [
+                  {"name": "share", "pattern": "all|[A-Za-z0-9_][A-Za-z0-9_.-]*",
+                   "help": "the share to unmount, or all (default: the one Supervisor is stuck on)"},
+                  {"name": "timeout", "type": "int", "min": 30, "max": 3600,
+                   "default": {"setting": "HA_UNBLOCK_TIMEOUT"}, "label": "wait (seconds)",
+                   "help": "how long to wait for add-on startup (default 300)"}]},
+    "log": {"run": "log.sh", "label": "Supervisor log", "order": 30, "description": "The end of the Supervisor log",
+            "inputs": [{"name": "lines", "type": "int", "min": 1, "max": 9999, "default": 50}]},
+    "addons": {"run": "addons.sh", "label": "Add-ons", "order": 40,
+               "description": "The state of the add-ons set to start at boot"},
+    "reload-mount": {"run": "reload-mount.sh", "changes": true, "label": "Reload a mount", "order": 50,
+                     "description": "Reload a network mount, once the NAS serves files again",
+                     "inputs": [{"name": "mount", "type": "name", "required": true,
+                                 "help": "a mount configured in Home Assistant"}]},
+    "restart-core": {"run": "restart-core.sh", "changes": true, "label": "Restart Core", "order": 60,
+                     "description": "Restart Home Assistant Core and wait until it answers (automations stop for a minute or two)"}
+  }
+}

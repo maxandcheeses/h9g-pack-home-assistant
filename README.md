@@ -2,10 +2,15 @@
 
 An h9g playbook pack: Home Assistant OS: recovery when it won't boot (unblock, logs).
 
-Its playbooks are on the `home-assistant` page, so they are commands on Home Assistant hosts
-(`h9g <host> <command>`) and rows in the live view's action menu (`a`).
+Its playbooks are folders with a `playbook.json` (h9g's docs/STANDARD.md
+§15) for Home Assistant hosts (`"for": ["haos"]`): rows in their action menu
+(`a`) in the live view.
 
-- `recovery`
+- `recovery`: diagnose a stuck boot, unblock it (force-unmount the share
+  Supervisor is stuck reading), the Supervisor log, add-on states, reload a
+  mount, restart Core. It connects to the HAOS host shell (`HA_HOST`'s
+  address, `HA_OS_SSH_PORT` 22222, `HA_OS_SSH_USER` root), which still answers
+  when Supervisor and the SSH add-on are down.
 
 ## Installing
 
@@ -27,4 +32,4 @@ To reach your hosts over ssh they need your keys: set `"packs": true` on the
 
 Settings a host has under its own name (`NAS_STACKS_DIR` for a host named
 `nas`) can't be listed in advance, so they don't reach the pack: name hosts
-after their platform (`unraid`, `pve`) or pass the matching flag.
+after their platform (`unraid`, `pve`) or set the playbook's input.

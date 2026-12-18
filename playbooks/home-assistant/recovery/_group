@@ -1,8 +1,0 @@
-# @name: Home Assistant recovery
-# @description: Diagnose and fix a Home Assistant OS host: stuck boot, logs, add-ons, mounts, restarts
-# @kind: actions
-# @default: diagnose
-# @tags: ha, haos, supervisor, cifs, nfs, mount, recovery, boot
-#
-# Works on the HAOS host shell (the "debug SSH" on port 22222), which stays
-# reachable when Supervisor, Core and the SSH add-on are down.
