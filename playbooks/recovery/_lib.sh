@@ -11,10 +11,12 @@ source "$LIB/h9g.sh"
 require_cmd ssh curl
 
 # The TARGET_* h9g passes are the host's own ssh: the SSH add-on (its alias,
-# port and user). Recovery needs the HAOS host shell instead: HA_HOST's
-# address on HA_OS_SSH_PORT (22222) as HA_OS_SSH_USER (root).
-[ -n "${HA_HOST:-}" ] || h9g_refuse "HA_HOST isn't set: edit the Home Assistant host (e on its row)"
-TARGET_ALIAS='' TARGET_HOST=$HA_HOST TARGET_PORT=${HA_OS_SSH_PORT:-22222} TARGET_USER=${HA_OS_SSH_USER:-root}
+# port and user). Recovery needs the HAOS host shell instead: the host's
+# address (HA_HOST, or the host it runs on when that isn't set: a HAOS host
+# named home has HOME_HOST) on HA_OS_SSH_PORT (22222) as HA_OS_SSH_USER (root).
+HAOS_ADDRESS=${HA_HOST:-${TARGET_HOST:-}}
+[ -n "$HAOS_ADDRESS" ] || h9g_refuse "no address for the Home Assistant host: edit it (e on its row)"
+TARGET_ALIAS='' TARGET_HOST=$HAOS_ADDRESS TARGET_PORT=${HA_OS_SSH_PORT:-22222} TARGET_USER=${HA_OS_SSH_USER:-root}
 
 HTTP_PORT=${HA_HTTP_PORT:-8123}
 core_up() { http_ok "http://${SSH_HOSTNAME}:${HTTP_PORT}/manifest.json"; }

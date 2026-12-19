@@ -1,0 +1,14 @@
+{
+  "description": "recovery reaches a host that isn't the HAOS host shell (the SSH add-on, say): it stops and says which port to use",
+  "platform": "haos",
+  "run": [
+    "recovery"
+  ],
+  "expect": {
+    "exit": 1,
+    "stderr": [
+      "isn't the HAOS host shell",
+      "port 22222"
+    ]
+  }
+}

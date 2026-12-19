@@ -1,0 +1,17 @@
+{
+  "description": "a share name that could reach a remote command is refused before anything runs",
+  "platform": "haos",
+  "run": [
+    "recovery",
+    "unblock",
+    "--share",
+    "a;b",
+    "--yes"
+  ],
+  "expect": {
+    "exit": 2,
+    "stderr": [
+      "--share"
+    ]
+  }
+}

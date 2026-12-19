@@ -8,8 +8,8 @@ Its playbooks are folders with a `playbook.json` (h9g's docs/STANDARD.md
 
 - `recovery`: diagnose a stuck boot, unblock it (force-unmount the share
   Supervisor is stuck reading), the Supervisor log, add-on states, reload a
-  mount, restart Core. It connects to the HAOS host shell (`HA_HOST`'s
-  address, `HA_OS_SSH_PORT` 22222, `HA_OS_SSH_USER` root), which still answers
+  mount, restart Core. It connects to the HAOS host shell (the host's
+  address, or `HA_HOST`'s when set; `HA_OS_SSH_PORT` 22222, `HA_OS_SSH_USER` root), which still answers
   when Supervisor and the SSH add-on are down.
 
 ## Installing

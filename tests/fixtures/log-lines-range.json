@@ -1,0 +1,16 @@
+{
+  "description": "--lines outside 1-9999 is a usage error, before anything connects",
+  "platform": "haos",
+  "run": [
+    "recovery",
+    "log",
+    "--lines",
+    "0"
+  ],
+  "expect": {
+    "exit": 2,
+    "stderr": [
+      "--lines"
+    ]
+  }
+}

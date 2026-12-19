@@ -1,0 +1,25 @@
+{
+  "description": "restart-core checks the host before it plans anything: no plan, no ha core restart",
+  "platform": "haos",
+  "run": [
+    "recovery",
+    "restart-core",
+    "--yes"
+  ],
+  "tools": {
+    "ha": [
+      {
+        "args": "*"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "stderr": [
+      "isn't the HAOS host shell"
+    ],
+    "no_calls": [
+      "ha core restart*"
+    ]
+  }
+}
