@@ -91,3 +91,15 @@ Changes follow h9g's [docs/STANDARD.md](https://github.com/maxandcheeses/h9g/blo
 [docs/PACKS.md](https://github.com/maxandcheeses/h9g/blob/main/docs/PACKS.md) (packs and their security
 model). Every playbook change comes with a fixture where a stand-in host can
 show it.
+
+## License
+
+Copyright (C) 2026 Maxwell Luong
+
+This pack is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text
+(GPL-3.0-or-later).
