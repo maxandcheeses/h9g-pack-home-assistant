@@ -1,0 +1,45 @@
+{
+  "description": "updating everything with an update: add-ons, Core (each after a backup), the OS last",
+  "platform": "haos",
+  "run": [
+    "ha-updates",
+    "update"
+  ],
+  "tools": {
+    "ha": [
+      {
+        "args": "core info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"2026.12.1\", \"version_latest\": \"2026.12.3\", \"update_available\": true}}\n"
+      },
+      {
+        "args": "os info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"17.0\", \"version_latest\": \"17.1\", \"update_available\": true}}\n"
+      },
+      {
+        "args": "supervisor info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"2026.12.0\", \"version_latest\": \"2026.12.0\", \"update_available\": false}}\n"
+      },
+      {
+        "args": "addons --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"addons\": [{\"slug\": \"core_ssh\", \"name\": \"Terminal & SSH\", \"version\": \"9.16.0\", \"version_latest\": \"9.17.0\", \"update_available\": true}, {\"slug\": \"a0d7b954_vscode\", \"name\": \"Studio Code Server\", \"version\": \"5.18.0\", \"version_latest\": \"5.18.0\", \"update_available\": false}]}}\n"
+      },
+      {
+        "args": "* update*"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan": [
+      "ha addons update core_ssh --backup",
+      "ha core update --backup",
+      "ha os update"
+    ],
+    "stdout": [
+      "it restarts the machine"
+    ],
+    "no_calls": [
+      "ha * update*"
+    ]
+  }
+}

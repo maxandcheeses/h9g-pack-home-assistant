@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "home-assistant",
-  "description": "Home Assistant OS: recovery when it won't boot (unblock, logs)",
+  "description": "Home Assistant OS: updates (Core, OS, Supervisor, add-ons) and recovery when it won't boot (unblock, logs)",
   "playbooks_dir": "playbooks",
   "env": [
     "TARGET_HOST",

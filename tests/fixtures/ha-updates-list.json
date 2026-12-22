@@ -1,0 +1,72 @@
+{
+  "description": "Core, the OS, the Supervisor and each add-on: installed, newest, status",
+  "platform": "haos",
+  "playbook": "home-assistant:ha-updates",
+  "run": [
+    "--action",
+    "list"
+  ],
+  "tools": {
+    "ha": [
+      {
+        "args": "core info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"2026.12.1\", \"version_latest\": \"2026.12.3\", \"update_available\": true}}\n"
+      },
+      {
+        "args": "os info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"17.0\", \"version_latest\": \"17.1\", \"update_available\": true}}\n"
+      },
+      {
+        "args": "supervisor info --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"version\": \"2026.12.0\", \"version_latest\": \"2026.12.0\", \"update_available\": false}}\n"
+      },
+      {
+        "args": "addons --raw-json",
+        "stdout": "{\"result\": \"ok\", \"data\": {\"addons\": [{\"slug\": \"core_ssh\", \"name\": \"Terminal & SSH\", \"version\": \"9.16.0\", \"version_latest\": \"9.17.0\", \"update_available\": true}, {\"slug\": \"a0d7b954_vscode\", \"name\": \"Studio Code Server\", \"version\": \"5.18.0\", \"version_latest\": \"5.18.0\", \"update_available\": false}]}}\n"
+      },
+      {
+        "args": "* update*"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows": [
+      [
+        "core",
+        "Home Assistant Core",
+        "2026.12.1",
+        "2026.12.3",
+        "update available"
+      ],
+      [
+        "os",
+        "Home Assistant OS",
+        "17.0",
+        "17.1",
+        "update available"
+      ],
+      [
+        "supervisor",
+        "Supervisor",
+        "2026.12.0",
+        "2026.12.0",
+        "up to date"
+      ],
+      [
+        "addon:a0d7b954_vscode",
+        "Studio Code Server",
+        "5.18.0",
+        "5.18.0",
+        "up to date"
+      ],
+      [
+        "addon:core_ssh",
+        "Terminal & SSH",
+        "9.16.0",
+        "9.17.0",
+        "update available"
+      ]
+    ]
+  }
+}
