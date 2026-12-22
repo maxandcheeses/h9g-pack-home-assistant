@@ -1,0 +1,102 @@
+{
+  "description": "over the API with --yes: an add-on's update, its backup first",
+  "platform": "haos",
+  "run": [
+    "ha-updates",
+    "update",
+    "--item",
+    "update:terminal_ssh_update",
+    "--yes"
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/states",
+      "body": [
+        {
+          "entity_id": "update.home_assistant_operating_system_update",
+          "state": "on",
+          "attributes": {
+            "title": "Home Assistant Operating System",
+            "installed_version": "17.0",
+            "latest_version": "17.1",
+            "supported_features": 1,
+            "in_progress": false,
+            "friendly_name": "Home Assistant Operating System Update"
+          }
+        },
+        {
+          "entity_id": "update.home_assistant_core_update",
+          "state": "on",
+          "attributes": {
+            "title": "Home Assistant Core",
+            "installed_version": "2026.12.1",
+            "latest_version": "2026.12.3",
+            "supported_features": 9,
+            "in_progress": false,
+            "friendly_name": "Home Assistant Core Update"
+          }
+        },
+        {
+          "entity_id": "update.home_assistant_supervisor_update",
+          "state": "off",
+          "attributes": {
+            "title": "Home Assistant Supervisor",
+            "installed_version": "2026.12.0",
+            "latest_version": "2026.12.0",
+            "supported_features": 1,
+            "in_progress": false,
+            "friendly_name": "Home Assistant Supervisor Update"
+          }
+        },
+        {
+          "entity_id": "update.terminal_ssh_update",
+          "state": "on",
+          "attributes": {
+            "title": "Terminal & SSH",
+            "installed_version": "9.16.0",
+            "latest_version": "9.17.0",
+            "supported_features": 9,
+            "in_progress": false,
+            "friendly_name": "Terminal & SSH Update"
+          }
+        },
+        {
+          "entity_id": "update.kitchen_plug_firmware",
+          "state": "on",
+          "attributes": {
+            "title": "Kitchen plug",
+            "installed_version": "1.2.0",
+            "latest_version": "1.3.0",
+            "supported_features": 1,
+            "in_progress": false,
+            "friendly_name": "Kitchen plug Update"
+          }
+        },
+        {
+          "entity_id": "light.kitchen",
+          "state": "on",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/services/update/install",
+      "body": []
+    }
+  ],
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "updated 1 part(s)"
+    ],
+    "api_calls_contain": [
+      "POST /api/services/update/install {\"entity_id\": \"update.terminal_ssh_update\", \"backup\": true}"
+    ],
+    "no_api_calls": [
+      "POST * *core_update*",
+      "POST * *kitchen*"
+    ]
+  }
+}

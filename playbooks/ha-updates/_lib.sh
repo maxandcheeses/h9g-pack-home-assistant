@@ -8,6 +8,43 @@ LIB=${HOMELAB_LIB:-$(cd "$(dirname "$0")/../.." && pwd)/lib}
 source "$LIB/common.sh"
 # shellcheck source=/dev/null
 source "$LIB/h9g.sh"
+
+# Over Home Assistant's REST API (docs/STANDARD.md §16: H9G_VIA=api, a
+# long-lived access token of an admin user): its update entities, which are
+# Core, the OS, the Supervisor, each add-on, and integrations' and devices'
+# updates too. Ids: core, os, supervisor, update:<entity> for the rest.
+if [ "${H9G_VIA:-ssh}" = api ]; then
+  # shellcheck source=/dev/null
+  source "$LIB/api.sh"
+  api_header 'Authorization: Bearer %s'
+  # shellcheck disable=SC2034  # the actions' messages say where
+  SSH_DEST="the API at ${TARGET_API_URL:-?}"
+  ha_rows() {
+    api_get /api/states | python3 -c '
+import json, re, sys
+OWN = {"update.home_assistant_core_update": ("core", 0), "update.home_assistant_supervisor_update": ("supervisor", 1),
+       "update.home_assistant_operating_system_update": ("os", 2)}
+rows = []
+for e in json.load(sys.stdin):
+    eid = str(e.get("entity_id", ""))
+    m = re.match(r"^update\.([a-z0-9_]+)$", eid)
+    if not m:
+        continue
+    a = e.get("attributes") or {}
+    i, rank = OWN.get(eid, ("update:" + m.group(1), 3))
+    have, new = str(a.get("installed_version") or ""), str(a.get("latest_version") or "")
+    st = {"on": "update available", "off": "up to date"}.get(e.get("state"), "unknown: " + str(e.get("state")))
+    if a.get("in_progress") not in (None, False):
+        st = "updating"
+    name = str(a.get("title") or a.get("friendly_name") or eid)
+    backup = "1" if int(a.get("supported_features") or 0) & 8 else "0"   # UpdateEntityFeature.BACKUP
+    rows.append((rank, name.lower(), [i, name, have, new, st, eid, backup]))
+for _, _, r in sorted(rows):
+    print("\t".join(x.replace("\t", " ").replace("\n", " ") for x in r))
+'
+  }
+  return 0
+fi
 choose_ssh_target "Home Assistant (its SSH add-on)" "" "22" "root"
 
 # ha_rows -> lines ID<TAB>NAME<TAB>INSTALLED<TAB>AVAILABLE<TAB>STATUS

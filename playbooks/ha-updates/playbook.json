@@ -8,6 +8,7 @@
   "aliases": ["system-updates"],
   "settings": [],
   "mounts": ["ssh"],
+  "uses": ["api", "ssh"],
   "default": "list",
   "order": 20,
   "resources": {
@@ -15,21 +16,24 @@
       "title": "ha-updates",
       "list": "list",
       "id": "ID",
-      "id_pattern": "^(core|os|supervisor|addon:[a-z0-9_]+)$",
+      "id_pattern": "^(core|os|supervisor|addon:[a-z0-9_]+|update:[a-z0-9_]+)$",
       "columns": ["ID", "NAME", "INSTALLED", "AVAILABLE", "STATUS"]
     }
   },
   "actions": {
     "list": {"run": "list.sh", "output": "rows", "label": "Updates", "order": 10,
-             "description": "Core, the OS, the Supervisor and each add-on: the version installed and the newest (ha ... info, from the SSH add-on)"},
+             "description": "Core, the OS, the Supervisor and each add-on: the version installed and the newest (ha ... info, from the SSH add-on; over its API, its update entities, integrations' and devices' too)"},
     "update": {"run": "update.sh", "changes": true, "on": null, "key": "u", "label": "Update", "order": 20,
                "marked": "item",
                "description": "Updates each one with an update, or those given (the marked rows): add-ons, then Core, the Supervisor, and the OS last (it restarts the machine)",
                "inputs": [
-                 {"name": "item", "type": "list", "item": "text", "pattern": "core|os|supervisor|addon:[a-z0-9_]+",
+                 {"name": "item", "type": "list", "item": "text", "pattern": "core|os|supervisor|addon:[a-z0-9_]+|update:[a-z0-9_]+",
                   "label": "updates", "help": "only these ids (none: each with an update)"},
                  {"name": "backup", "type": "bool", "default": true,
                   "help": "a Home Assistant backup first, for Core and add-ons (their --backup)"}]},
+    "api-check": {"run": "api-check.sh", "uses": ["api"], "output": "checks", "hidden": true, "label": "API check",
+                  "order": 99,
+                  "description": "Whether its REST API answers and takes the token (STANDARD.md §16): :<host> doctor runs it"},
     "watch": {"run": "watch.sh", "output": "checks", "watch": "12h", "hidden": true, "label": "Watch", "order": 90,
               "description": "A warning for each of Core, the OS, the Supervisor and the add-ons with an update"}
   }

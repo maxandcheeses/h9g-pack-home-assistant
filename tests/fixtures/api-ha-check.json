@@ -1,0 +1,25 @@
+{
+  "description": "the API check: the REST API answers and takes the token",
+  "platform": "haos",
+  "playbook": "home-assistant:ha-updates",
+  "run": [
+    "--action",
+    "api-check"
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/config",
+      "body": {
+        "version": "2026.12.3",
+        "location_name": "Home"
+      }
+    }
+  ],
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "ok\tHome Assistant 2026.12.3 answers"
+    ]
+  }
+}
